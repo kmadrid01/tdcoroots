@@ -51,11 +51,16 @@ define('SITE_TAGLINE', 'Premium Natural Wellness');
 $docRoot = isset($_SERVER['DOCUMENT_ROOT']) ? rtrim(str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'])), '/') : '';
 $baseDir = rtrim(str_replace('\\', '/', realpath(__DIR__ . '/..')), '/');
 $sitePath = ($docRoot && $baseDir && str_starts_with($baseDir, $docRoot)) ? substr($baseDir, strlen($docRoot)) : '';
-$envSiteUrl = getenv('SITE_URL') ?: (getenv('VERCEL_URL') ? 'https://' . getenv('VERCEL_URL') : '');
-if ($envSiteUrl) {
+// SITE_URL must be the public-facing origin. On Vercel, VERCEL_URL is the
+// ephemeral per-deployment domain (often protected), so only use it as a
+// fallback — an explicit SITE_URL env var or the matched production host wins.
+$envSiteUrl = getenv('SITE_URL') ?: '';
+if ($isProductionHost) {
+    define('SITE_URL', 'https://' . $normalizedHost);
+} elseif ($envSiteUrl) {
     define('SITE_URL', rtrim($envSiteUrl, '/'));
-} elseif ($isProductionHost) {
-    define('SITE_URL', 'https://tdcoroots.com');
+} elseif (getenv('VERCEL_URL')) {
+    define('SITE_URL', 'https://' . getenv('VERCEL_URL'));
 } else {
     define('SITE_URL', (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https://' : 'http://') . $requestHost . $sitePath);
 }
