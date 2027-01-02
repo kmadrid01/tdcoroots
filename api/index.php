@@ -38,6 +38,7 @@ $mimes = [
     'json'  => 'application/json',
     'xml'   => 'application/xml',
     'txt'   => 'text/plain',
+    'html'  => 'text/html',
     'jpg'   => 'image/jpeg',
     'jpeg'  => 'image/jpeg',
     'png'   => 'image/png',
